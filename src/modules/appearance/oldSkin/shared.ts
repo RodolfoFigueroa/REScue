@@ -73,6 +73,15 @@ export function failureText(what: string, r: Extract<ActionResult, { ok: false }
   return `REScue could not ${what} here: Reddit's own control was not found.`;
 }
 
+/**
+ * One notice at a time (id `old-skin`), but "Don't show this again" mutes only that one message:
+ * muting "Sign in to vote." must not silence a failed hide or save as well.
+ */
 export function say(ctx: Ctx, message: string): void {
-  ctx.notices.show(message, { kind: 'info', id: 'old-skin', timeoutMs: 4000 });
+  ctx.notices.show(message, {
+    kind: 'info',
+    id: 'old-skin',
+    type: `old-skin:${message}`,
+    timeoutMs: 4000,
+  });
 }

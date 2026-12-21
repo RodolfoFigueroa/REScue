@@ -186,9 +186,10 @@ describe('bridge menu.item / menu.state', () => {
 
   it('fails safe when no row matches: the menu is closed and nothing else is pressed', async () => {
     const p = post(['Follow post', 'Report']);
+    // no-item (not not-found): the menu opened, it just has no such row (the home feed's Hide).
     expect(await ask(p, (ref) => ({ op: 'menu.item', ref, menu: 'post', item: 'save' }))).toEqual({
       ok: false,
-      error: 'not-found',
+      error: 'no-item',
     });
     expect(clicks).toEqual(['trigger', 'trigger']);
   });

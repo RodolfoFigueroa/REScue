@@ -39,6 +39,7 @@ import {
 } from './shared';
 import { nativeVote, VoteBox } from './vote';
 import { openSourcePopup, sourceEnabled } from '../../comments/showSource';
+import { hidePost } from '../../listings/hiddenOnDevice';
 
 /** Media Reddit hosts itself (its own image, video and gallery pages). */
 const REDDIT_HOSTED =
@@ -147,7 +148,8 @@ export class PostView {
       h('li', null, this.comments),
       this.item('share', 'share', () => ctx.actions.share(target)),
       h('li', null, this.save),
-      this.item('hide', 'hide', () => ctx.actions.hide(target, true)),
+      // Reddit's own Hide; on the home feed (no Hide row) a hide on this device instead.
+      this.item('hide', 'hide', () => hidePost(ctx, target)),
       this.item('report', 'report', () => ctx.actions.report(target)),
       ...this.ownItems,
       h('li', null, this.source),

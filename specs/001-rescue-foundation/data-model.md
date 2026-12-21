@@ -120,7 +120,7 @@ LRU when there are more than 50,000 threads or the record is older than 90 days 
 ### HiddenState
 
 - `collapsedComments`: Map<commentId, true>, pruned with its ReadRecord.
-- `hiddenPosts`: autoHide and penalty data, pruned at 90 days.
+- `hiddenPosts`: posts hidden on this device where Reddit offers no Hide (module `hiddenOnDevice`; the home feed), post id -> time, pruned at 90 days.
 
 ### Module health (runtime, not persisted)
 

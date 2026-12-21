@@ -252,6 +252,7 @@ export const hint = {
   hidePost: r('hide this post on Reddit through Reddit’s own Hide, so it stays gone on every device'),
   hidePostFading: (seconds: string): string =>
     r(`hide this post on Reddit in ${seconds} seconds`),
+  unhideOnDevice: r('show this post again (it was hidden on this device only)'),
   savedPanel: r('comments you kept with save-RES, stored on this device'),
   savedClose: r('close the saved comments list'),
   savedOpen: r('open the saved comment on Reddit in a new tab'),

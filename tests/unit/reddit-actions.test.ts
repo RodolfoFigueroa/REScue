@@ -135,6 +135,17 @@ describe('ActionApi: save and hide', () => {
     expect(clicks(missing.requests)).toBe(0);
   });
 
+  it('says when the menu has no Hide row at all (the home feed), clicking nothing', async () => {
+    const f = menuBridge({ rowError: 'no-item' });
+    const api = createActionApi({ bridge: f.bridge, session: signedIn, ...fast });
+    expect(await api.hide(post(), true)).toEqual({
+      ok: false,
+      reason: 'not-found',
+      detail: 'no-item',
+    });
+    expect(clicks(f.requests)).toBe(0);
+  });
+
   it('times out when Reddit never applies the click', async () => {
     const f = menuBridge({ saved: false, confirm: false });
     const api = createActionApi({ bridge: f.bridge, session: signedIn, ...fast });
@@ -251,7 +262,8 @@ describe('keyboard save / hide', () => {
     const first = t.sel.current()!.id;
     t.press({ key: 'h' });
     await vi.waitFor(() => expect(t.hide).toHaveBeenCalledTimes(1));
-    expect(t.sel.current()!.id).not.toBe(first);
+    // The next post is selected once the hide has been answered (one tick after the call).
+    await vi.waitFor(() => expect(t.sel.current()!.id).not.toBe(first));
     t.sel.reset();
   });
 

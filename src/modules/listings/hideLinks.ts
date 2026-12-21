@@ -10,6 +10,7 @@ import { hint } from '../../core/hints';
 import { defineModule, type ModuleContext } from '../../core/types';
 import type { Post } from '../../model/types';
 import { onClick, linkButton } from '../comments/commentUi';
+import { hidePost } from './hiddenOnDevice';
 
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -18,15 +19,21 @@ function wrapperOf(source: Element): HTMLElement | null {
   return (source.closest('article') ?? source) as HTMLElement;
 }
 
-/** Hide one post through Reddit's own menu; on failure, undo the fade and say so. */
+/**
+ * Hide one post through Reddit's own menu (on this device where Reddit offers no Hide, as on the
+ * home feed); on failure, undo the fade and say so.
+ */
 async function hideNow(ctx: ModuleContext, post: Post): Promise<void> {
   const wrapper = wrapperOf(post.source);
-  const r = await ctx.actions.hide({ id: post.id, source: post.source }, true);
-  if (!r.ok) {
+  const r = await hidePost(ctx, { id: post.id, source: post.source });
+  // Hidden on this device, the post is hidden by REScue, and an Undo must bring it back visible.
+  if (!r.ok || 'onDevice' in r) {
     if (wrapper) {
       wrapper.style.removeProperty('transition');
       wrapper.style.removeProperty('opacity');
     }
+  }
+  if (!r.ok) {
     ctx.notices.show(
       r.reason === 'signed-out'
         ? 'Sign in to Reddit to hide this post there.'

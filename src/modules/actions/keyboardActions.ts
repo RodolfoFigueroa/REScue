@@ -21,6 +21,7 @@
 import type { ActionResult, VoteState } from '../../core/actions';
 import { defineModule, type ModuleContext } from '../../core/types';
 import type { Comment, Post } from '../../model/types';
+import { hidePost } from '../listings/hiddenOnDevice';
 import { recordVotes } from '../users/userTagger';
 import { voteDeltas } from '../users/voteCounter';
 
@@ -142,7 +143,7 @@ async function hideSelected(ctx: ModuleContext): Promise<void> {
   const list = ctx.ui.selection().list();
   const nextId =
     ctx.options.onHideMoveDown === true ? list[list.indexOf(item) + 1]?.id : undefined;
-  const r = await ctx.actions.hide(target, true);
+  const r = await hidePost(ctx, target);
   if (r.ok) {
     if (nextId !== undefined) ctx.ui.selection().select(nextId);
     return;

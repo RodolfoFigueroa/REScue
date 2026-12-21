@@ -64,6 +64,12 @@ export type BridgeRequest =
 export const NOT_FOCUSED = 'not-focused';
 
 /**
+ * menu.item / menu.state: the item's menu opened, but it has no row for the wanted action. Reddit
+ * leaves rows out on some pages (the home feed's post menu has no Hide, seen live 2026-12-20).
+ */
+export const NO_ITEM = 'no-item';
+
+/**
  * Error codes a bridge op answers with. `not-composer`: the ref is not a composer host;
  * `bad-request`: the text is not a string or is longer than the bridge accepts.
  */
@@ -75,6 +81,7 @@ export type BridgeError =
   | 'not-composer'
   | 'bad-request'
   | typeof NOT_FOCUSED
+  | typeof NO_ITEM
   | 'timeout'
   | `threw: ${string}`;
 

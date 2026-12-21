@@ -133,6 +133,7 @@ const BY_MODULE_ID: Record<string, ConsoleCategory> = {
   // RES sourceSnudown's "source" button (feature-matrix row still Deferred, so no resId).
   showSource: 'comments',
   hideLinks: 'submissions',
+  hiddenOnDevice: 'submissions',
   hoverCardActions: 'users',
   importBlocked: 'users',
   hover: 'core',

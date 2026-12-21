@@ -25,6 +25,7 @@ import {
   type MenuItemKind,
   type MenuKind,
   type NativeControl,
+  NO_ITEM,
   NOT_FOCUSED,
 } from '../core/bridge-protocol';
 
@@ -225,7 +226,7 @@ export default defineContentScript({
       }
       if (!row) {
         if (!wasOpen) trigger.click(); // close again; click nothing (fail safe)
-        return { ok: false, error: 'not-found' };
+        return { ok: false, error: NO_ITEM };
       }
       const text = (row.textContent ?? '').trim();
       const state = rowState(item, text);

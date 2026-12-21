@@ -34,6 +34,7 @@
 import { C } from '../contracts/reddit';
 import type { BridgeApi } from './types';
 import {
+  NO_ITEM,
   NOT_FOCUSED,
   type MenuItemKind,
   type MenuKind,
@@ -197,11 +198,19 @@ export function createActionApi(deps: ActionDeps): ActionApi {
   const menuRequest = (ref: string, menu: MenuKind, item: MenuItemKind, click: boolean) =>
     deps.bridge.request({ op: click ? 'menu.item' : 'menu.state', ref, menu, item }, 8000);
 
-  /** The saved / hidden state Reddit's own menu row shows; null when it cannot be read. */
-  const readMenu = async (ref: string, menu: MenuKind, item: MenuItemKind): Promise<MenuState> => {
+  /** The row's state, or why it could not be read (the bridge's error, e.g. NO_ITEM). */
+  const readRow = async (
+    ref: string,
+    menu: MenuKind,
+    item: MenuItemKind,
+  ): Promise<{ state: MenuState; error?: string }> => {
     const r = await menuRequest(ref, menu, item, false);
-    return r.ok && r.itemState ? r.itemState : null;
+    return r.ok && r.itemState ? { state: r.itemState } : { state: null, error: r.error };
   };
+
+  /** The saved / hidden state Reddit's own menu row shows; null when it cannot be read. */
+  const readMenu = async (ref: string, menu: MenuKind, item: MenuItemKind): Promise<MenuState> =>
+    (await readRow(ref, menu, item)).state;
 
   /** A post is gone once Reddit removes it (or marks it hidden) after a Hide. */
   const gone = (el: Element): boolean => !el.isConnected || el.hasAttribute('hidden');
@@ -215,8 +224,10 @@ export function createActionApi(deps: ActionDeps): ActionApi {
   ): Promise<ActionResult> => {
     const ref = deps.bridge.ref(target.source);
     const want: 'on' | 'off' = on ? 'on' : 'off';
-    const before = await readMenu(ref, menu, item);
+    const { state: before, error } = await readRow(ref, menu, item);
     if (before === null) {
+      // NO_ITEM: the menu opened but Reddit offers no such row here (callers may fall back).
+      if (error === NO_ITEM) return { ok: false, reason: 'not-found', detail: NO_ITEM };
       return { ok: false, reason: 'not-found', detail: `Reddit’s ${item} row is not readable` };
     }
     if (before === want) return { ok: true };

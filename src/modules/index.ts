@@ -40,6 +40,7 @@ import { autoHide } from './listings/autoHide';
 import { feedPause } from './listings/feedPause';
 import { hidePromoted } from './listings/hidePromoted';
 import { hideLinks } from './listings/hideLinks';
+import { hiddenOnDevice } from './listings/hiddenOnDevice';
 import { xPostLinks } from './listings/xPostLinks';
 import { linksNewTab } from './comments/linksNewTab';
 import { opComments } from './listings/opComments';
@@ -142,6 +143,7 @@ export const MODULES: ModuleDefinition[] = [
   threadSubscriptions,
   // Its “hide” word goes in the credit bar after the time too, before the score label.
   hideLinks,
+  hiddenOnDevice,
   // Last, so its tagline label follows the ones that explain the time (local date, [l+c], tags).
   voteEnhancements,
   // After every label, so the ⊘ filter button is the last thing in a post's credit bar.
