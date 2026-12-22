@@ -99,7 +99,9 @@ export function SearchResults(p: {
                     onClick={() => p.onOpen(d.id, name)}
                   >
                     <span class="row-title">
-                      <Highlight text={spec.title} query={p.query} />
+                      <span>
+                        <Highlight text={spec.title} query={p.query} />
+                      </span>
                       <span class="key-text">
                         <Highlight text={`${d.id}.${name}`} query={p.query} />
                       </span>
