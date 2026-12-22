@@ -67,6 +67,9 @@ export function parsePost(el: Element, tally?: ContractTally): Post | null {
   };
 }
 
+/** A post outside the feed, excluding search result cards. */
+export const isStandalonePost = (el: Element): boolean => el.matches(C.post) && !el.closest(C.feed);
+
 /**
  * Drops a post that is already on the page (FR-012: the same post twice in one feed). It is keyed
  * by id but only while the element that first carried the id is still in the document: Reddit
@@ -78,7 +81,9 @@ export class PostDeduper {
 
   accept(p: Post): boolean {
     const prior = this.seen.get(p.id)?.deref();
-    if (prior?.isConnected) return false;
+    // Reddit can mount the thread before removing the same post's feed card.
+    if (prior?.isConnected && (isStandalonePost(prior) || !isStandalonePost(p.source)))
+      return false;
     this.seen.set(p.id, new WeakRef(p.source));
     return true;
   }

@@ -15,6 +15,7 @@ import { browser } from 'wxt/browser';
 import { hint } from '../../core/hints';
 import { jsonFor, jsonHealth, type BoundGetJson } from '../../core/redditJson';
 import { defineModule, type ModuleContext } from '../../core/types';
+import { isStandalonePost } from '../../model/post';
 import type { Post } from '../../model/types';
 import { linkButton } from './commentUi';
 import {
@@ -248,6 +249,7 @@ export const threadSubscriptions = defineModule({
     if (!s || ctx.route.kind !== 'thread') return;
     s.ctx = ctx;
     for (const post of batch.posts) {
+      if (post.id !== ctx.route.postId || !isStandalonePost(post.source)) continue;
       if (ctx.options.showSubscribeButton && !s.buttons.has(post.id)) addButton(s, post);
       // Opening a watched thread is "seeing" its comments.
       if (post.id in s.subs) void mutate(s, (subs) => markSeen(subs, post.id, post.commentCount));
