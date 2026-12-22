@@ -7,7 +7,7 @@
  */
 import { C } from '../../contracts/reddit';
 import { hint } from '../../core/hints';
-import { OWNER_ATTR } from '../../core/instance';
+import { OWNER_ATTR, SUPPRESSED_ATTR } from '../../core/instance';
 import type { ItemBatch } from '../../core/types';
 import { isSearchPost, searchTimeElement, searchTitleAnchor } from '../../model/search-post';
 import type { Decorations, Slot } from '../decorations';
@@ -217,7 +217,9 @@ export class NativeAdapter {
 
   private applyHidden(id: string, el: HTMLElement): void {
     const reason = this.deco.hiddenReason(id);
-    if (reason && !this.deco.revealing()) {
+    const suppressed = !!reason && !this.deco.revealing();
+    if (el.localName === C.postWrapper) el.toggleAttribute(SUPPRESSED_ATTR, suppressed);
+    if (suppressed) {
       el.setAttribute(HIDDEN_ATTR, reason);
       el.style.setProperty('display', 'none', 'important');
       el.style.removeProperty('outline');
