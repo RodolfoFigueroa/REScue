@@ -25,6 +25,8 @@ export const BUTTON_CSS = `
      this, a click on a REScue button in LibreWolf/Firefox opened the post instead. */
   position: relative; z-index: 2;
 }
+/* Keep feed buttons on the same layer as Reddit's links, below subreddit hover cards. */
+:root ${C.feed} ${C.skin.postSlots.credit} .rescue-btn { z-index: auto; }
 :root .rescue-btn:hover { background: var(--rescue-btn-hover, #d3e4f4); border-color: var(--rescue-accent, #336699); text-decoration: none; }
 :root .rescue-btn:focus-visible { outline: 2px solid var(--rescue-accent, #336699); outline-offset: 1px; }
 :root .rescue-btn[aria-pressed="true"] { border-color: var(--rescue-accent, #336699); box-shadow: inset 0 0 0 1px var(--rescue-accent, #336699); }
