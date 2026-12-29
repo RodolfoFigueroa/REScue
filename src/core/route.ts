@@ -60,6 +60,10 @@ export function watchRoute(
   const check = () => {
     const now = win.location.href;
     if (now === last) return;
+    // Keep the underlying page as the last route while Reddit's image viewer is open.
+    // Closing it then returns to the same URL without resetting the feed.
+    const url = new URL(now);
+    if (/^\/media\/?$/.test(url.pathname) || url.searchParams.has('lightbox')) return;
     last = now;
     onChange(classify(now), now);
   };
