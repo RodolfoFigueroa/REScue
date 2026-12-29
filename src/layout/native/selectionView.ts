@@ -291,8 +291,9 @@ export class SelectionView {
       box.id = BOX_ID;
       box.className = 'rescue-overlay';
       box.setAttribute('aria-hidden', 'true');
+      // Keep the outline in normal paint order, below Reddit's hover cards and dialogs.
       box.style.cssText =
-        'position:absolute;display:none;pointer-events:none;z-index:2147483000;box-sizing:border-box;' +
+        'position:absolute;display:none;pointer-events:none;box-sizing:border-box;' +
         'border-radius:3px;box-shadow:0 0 0 1px var(--rescue-bg,#fff)';
     }
     this.box = box;
