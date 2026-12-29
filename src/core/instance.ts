@@ -10,6 +10,7 @@
 
 export const INSTANCE_ATTR = 'data-rescue-instance';
 export const OWNER_ATTR = 'data-rescue-owner';
+export const SUPPRESSED_ATTR = 'data-rescue-suppressed';
 
 let current: string | null = null;
 
@@ -45,6 +46,7 @@ function freshToken(): string {
 export const STALE_ATTRS = [
   'data-rescue-seen',
   'data-rescue-hidden',
+  SUPPRESSED_ATTR,
   'data-rescue-collapsed',
   'data-rescue-selected',
   // The old Reddit look's "rows drawn" mark on posts and comments: the new instance draws them again.

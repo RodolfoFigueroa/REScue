@@ -11,6 +11,7 @@
  */
 import { C } from '../contracts/reddit';
 import { BUTTON_CSS } from './buttonStyle';
+import { SUPPRESSED_ATTR } from './instance';
 
 export const THEME_ID = 'rescue-theme';
 export const THEME_ATTR = 'data-rescue-theme';
@@ -83,6 +84,10 @@ export const THEME_CSS = `
   }
 }
 .rescue-overlay { color-scheme: var(--rescue-scheme); }
+/* A placeholder sits immediately before its hidden post and still needs its divider. */
+${C.feed} > ${C.postWrapper}[${SUPPRESSED_ATTR}]:not(.rescue-filter-placeholder + *) + ${C.skin.feedDivider} {
+  display: none !important;
+}
 ${BUTTON_CSS}
 `;
 
