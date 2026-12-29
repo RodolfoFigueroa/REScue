@@ -48,6 +48,20 @@ export function classify(href: string): Route {
   return { ...base, kind: 'other' };
 }
 
+/** Keep the underlying route while the viewer is open and ignore Reddit's view counter on close. */
+function routeKey(href: string): string | null {
+  const url = new URL(href);
+  if (
+    /^\/media\/?$/.test(url.pathname) ||
+    url.hash === '#lightbox' ||
+    url.searchParams.has('lightbox')
+  ) {
+    return null;
+  }
+  url.searchParams.delete('screen_view_count');
+  return url.href;
+}
+
 /**
  * Route-change watcher. The MAIN-world bridge patches history.pushState/replaceState and fires
  * NAVIGATED_EVENT; popstate covers back/forward; a slow URL poll is the last-resort fallback.
@@ -56,15 +70,15 @@ export function watchRoute(
   onChange: (route: Route, href: string) => void,
   win: Window = window,
 ): () => void {
-  let last = win.location.href;
+  let lastHref = win.location.href;
+  let lastRoute = routeKey(lastHref);
   const check = () => {
     const now = win.location.href;
-    if (now === last) return;
-    // Keep the underlying page as the last route while Reddit's image viewer is open.
-    // Closing it then returns to the same URL without resetting the feed.
-    const url = new URL(now);
-    if (/^\/media\/?$/.test(url.pathname) || url.searchParams.has('lightbox')) return;
-    last = now;
+    if (now === lastHref) return;
+    lastHref = now;
+    const key = routeKey(now);
+    if (key === null || key === lastRoute) return;
+    lastRoute = key;
     onChange(classify(now), now);
   };
   win.addEventListener(NAVIGATED_EVENT, check);
