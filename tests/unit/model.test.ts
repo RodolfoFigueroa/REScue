@@ -14,7 +14,7 @@ import { parsePost, PostDeduper } from '../../src/model/post';
 import { parseComments, buildTree } from '../../src/model/comment';
 import { parseProfileComment } from '../../src/model/profile-comment';
 import { readSession } from '../../src/model/session';
-import { isNativeCollapsed, ownDetails } from '../../src/model/access';
+import { isNativeCollapsed, ownDetails, toggleCommentCollapse } from '../../src/model/access';
 import { ContractTally } from '../../src/model/tally';
 
 const posts = () => [...document.querySelectorAll('shreddit-post')];
@@ -172,6 +172,22 @@ describe('Profile comment and session', () => {
 });
 
 describe('A comment’s own collapse element', () => {
+  it('stays open when toggled twice before the collapse check runs', async () => {
+    mount(nestedThreadHtml(undefined, false, true));
+    const host = document.querySelector('shreddit-comment')!;
+    const details = ownDetails(host)!;
+    let clicks = 0;
+    details.querySelector('summary')!.addEventListener('click', () => clicks++);
+
+    const collapse = toggleCommentCollapse(host);
+    expect(details.open).toBe(false);
+    await toggleCommentCollapse(host);
+    await collapse;
+
+    expect(clicks).toBe(0);
+    expect(details.open).toBe(true);
+  });
+
   it('is never a reply’s: a comment with no collapse element reports none', () => {
     mount(
       `<shreddit-comment thingid="t1_a" depth="0"><div slot="comment"><p>no collapse here</p></div>` +

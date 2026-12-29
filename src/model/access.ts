@@ -82,6 +82,9 @@ function collapseTookEffect(host: Element, d: HTMLDetailsElement): boolean {
   return !body || body.getBoundingClientRect().height === 0;
 }
 
+// Only the latest collapse can retry. A second Enter may reopen the comment before the next frame.
+const pendingCollapses = new WeakMap<HTMLDetailsElement, symbol>();
+
 /**
  * Collapse a comment the way Reddit does. First set `details.open = false`; after a frame check it
  * worked; if not, click Reddit's own <summary> (the click is dispatched ON the summary, never on
@@ -92,9 +95,13 @@ export async function collapseComment(host: Element, onApply?: () => void): Prom
   const d = ownDetails(host);
   if (!d) return false;
   if (!d.open) return true;
+  const attempt = Symbol();
+  pendingCollapses.set(d, attempt);
   onApply?.();
   d.open = false;
   await nextFrame();
+  if (pendingCollapses.get(d) !== attempt) return false;
+  pendingCollapses.delete(d);
   if (collapseTookEffect(host, d)) return true;
   const summary = [...d.children].find((c) => c.matches(C.commentSummary));
   if (d.open && summary instanceof HTMLElement) {
@@ -113,6 +120,7 @@ export async function toggleCommentCollapse(host: Element): Promise<boolean | nu
   const d = ownDetails(host);
   if (!d) return null;
   if (d.open) return collapseComment(host);
+  pendingCollapses.delete(d);
   d.open = true;
   return false;
 }
