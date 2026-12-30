@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { CURRENT_SCHEMA_VERSION } from '../../src/core/storage/migrations';
 import { launchWithExtension, serveRedditPage, htmlDoc, waitForRescue } from './harness';
 import { COMMENT_IMAGE_FIGURE, commentMediaComments, nestedThreadHtml } from '../fixtures/pages';
 
@@ -34,6 +35,8 @@ type Chrome = { chrome: { storage: { local: { set(v: object): Promise<void> } } 
 async function configure(options: Record<string, unknown>) {
   const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker'));
   await sw.evaluate(async (v) => (globalThis as unknown as Chrome).chrome.storage.local.set(v), {
+    // Mark these as current settings even if the install migration runs after this write.
+    schema: { version: CURRENT_SCHEMA_VERSION },
     settings: { modules: { inlineMedia: { enabled: true, options } } },
   });
 }
