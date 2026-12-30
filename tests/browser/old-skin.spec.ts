@@ -153,6 +153,36 @@ test('a sidebar box with nothing visible inside (hidden Recent posts) is not dra
   await expect(page.locator('#recent-card')).not.toHaveAttribute('data-rescue-empty-box');
 });
 
+test('a sidebar with no box showing anything gives its column to the feed', async () => {
+  const page = await open(LISTING, {});
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const side = page.locator('#right-sidebar-container');
+  const main = page.locator('main#main-content');
+  await expect(side).toBeVisible();
+  // Reddit lays .main-container out as a grid (the skin sets its columns); the fixture does not.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('.main-container')!.style.display = 'grid';
+  });
+  const narrow = await main.evaluate((m) => m.getBoundingClientRect().width);
+  // Only Reddit's footer links (not a box) are left once the one box shows nothing.
+  await page.evaluate(() => {
+    const s = document.querySelector('#right-sidebar-container')!;
+    s.querySelector('aside')!.innerHTML = '<div style="display:none">hidden</div>';
+    s.insertAdjacentHTML('beforeend', '<div class="legal">Reddit Rules</div>');
+  });
+  await expect(side).toHaveAttribute('data-rescue-empty-sidebar', '');
+  await expect(side).toBeHidden();
+  await expect
+    .poll(() => main.evaluate((m) => m.getBoundingClientRect().width))
+    .toBeGreaterThan(narrow + 250);
+  // A box shows something again: the sidebar comes back.
+  await page.evaluate(() => {
+    document.querySelector('#right-sidebar-container aside')!.append('sidebar');
+  });
+  await expect(side).toBeVisible();
+  await expect(side).not.toHaveAttribute('data-rescue-empty-sidebar');
+});
+
 test('titles open an outside link directly, but Reddit-hosted media opens the post', async () => {
   const page = await open(LISTING, {});
   const title = (id: string) => page.locator(`shreddit-post#${id} .rescue-otitle`);
