@@ -11,6 +11,11 @@
 import { C } from '../../../contracts/reddit';
 
 export const EMPTY_BOX_ATTR = 'data-rescue-empty-box';
+/**
+ * On the sidebar itself when none of its boxes shows anything (only Reddit's footer links, which
+ * are not a box, or nothing is left): the skin then gives its column to the feed, not a blank strip.
+ */
+export const EMPTY_SIDEBAR_ATTR = 'data-rescue-empty-sidebar';
 
 /** Does `box` show nothing at all (no text of its own, no child with a size)? */
 export function showsNothing(box: Element): boolean {
@@ -28,11 +33,15 @@ export function markEmptyBoxes(doc: Document): number {
   const boxes = [...doc.querySelectorAll(C.skin.sidebarBox)];
   // Unmark first: a hidden box has no size inside, so it must be measured as it would be drawn.
   for (const b of boxes) b.removeAttribute(EMPTY_BOX_ATTR);
+  const sidebar = doc.querySelector(C.rightSidebar);
+  // The sidebar is hidden while marked, so it too is measured unmarked.
+  sidebar?.removeAttribute(EMPTY_SIDEBAR_ATTR);
   // A narrow window hides the whole sidebar: then nothing in it has a size, and nothing is marked.
-  const side = doc.querySelector(C.rightSidebar)?.getBoundingClientRect();
-  if (!side || side.width === 0 || side.height === 0) return 0;
+  const side = sidebar?.getBoundingClientRect();
+  if (!sidebar || !side || side.width === 0 || side.height === 0) return 0;
   const empty = boxes.filter(showsNothing);
   for (const b of empty) b.setAttribute(EMPTY_BOX_ATTR, '');
+  if (empty.length === boxes.length) sidebar.setAttribute(EMPTY_SIDEBAR_ATTR, '');
   return empty.length;
 }
 
@@ -62,6 +71,7 @@ export function watchEmptyBoxes(on: boolean): void {
   if (!on) {
     for (const b of document.querySelectorAll(`[${EMPTY_BOX_ATTR}]`))
       b.removeAttribute(EMPTY_BOX_ATTR);
+    document.querySelector(C.rightSidebar)?.removeAttribute(EMPTY_SIDEBAR_ATTR);
     return;
   }
   markEmptyBoxes(document);
